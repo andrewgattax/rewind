@@ -1,6 +1,6 @@
 # 00 — Overview
 
-- **Stato:** bozza
+- **Stato:** approvata
 - **Fonte:** [`PROJECT_BRIEF.md`](../../PROJECT_BRIEF.md) §1, §2, §15
 - **Decisioni:** [0001](../decisions/0001-decisioni-iniziali-brief.md), [0002](../decisions/0002-funzioni-social-fuori-v1.md), [0003](../decisions/0003-nome-progetto-rewind.md), [0004](../decisions/0004-scope-v1-solo-windows.md), [0005](../decisions/0005-scala-server-pochi-utenti.md), [0006](../decisions/0006-tracce-audio-separate-opzionali.md)
 

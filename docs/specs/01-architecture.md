@@ -1,6 +1,6 @@
 # 01 — Architecture
 
-- **Stato:** bozza
+- **Stato:** approvata
 - **Fonte:** [`PROJECT_BRIEF.md`](../../PROJECT_BRIEF.md) §4, §6, §14
 - **Decisioni:** [0007](../decisions/0007-recorder-processo-separato.md), [0008](../decisions/0008-ciclo-di-vita-recorder.md), [0009](../decisions/0009-app-unico-scrittore-libreria.md), [0010](../decisions/0010-risoluzione-gioco-nell-app.md), [0011](../decisions/0011-ipc-su-stdio-ndjson.md)
 - **Verifiche:** Tauri 2.13 (sorgenti di `tauri`, `tauri-plugin-shell` 2.6 e della documentazione ufficiale, dicembre 2026)
@@ -150,7 +150,7 @@ Un riavvio perde il contenuto del buffer in RAM. Le clip già salvate su disco n
 
 ### 5.1 Trasporto e formato
 
-(ADR 0011, in stato di proposta)
+(ADR 0011)
 
 - **Trasporto:** stdin del recorder (app → recorder) e stdout del recorder (recorder → app). Sono pipe anonime create dal sistema al lancio: private ai due processi, senza nomi da proteggere, identiche su tutti gli OS, e la loro chiusura segnala la morte dell'altro capo.
 - **Formato:** NDJSON, un oggetto JSON UTF-8 per riga terminata da `\n`. Messaggi a bassa frequenza e piccoli: la leggibilità nei log conta più dell'efficienza.

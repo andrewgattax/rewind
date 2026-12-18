@@ -1,6 +1,6 @@
 # 0011 — IPC tra app e recorder su stdin/stdout in NDJSON
 
-- **Stato:** proposta
+- **Stato:** accettata
 - **Data:** 2026-12-18
 - **Modifica:** il brief (§4.1) proponeva named pipe su Windows e socket Unix su Linux e macOS.
 

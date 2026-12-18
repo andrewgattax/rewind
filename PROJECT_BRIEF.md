@@ -94,10 +94,11 @@ L'installer contiene un solo prodotto, ma il recorder gira come **processo separ
 5. Hotkey → mux MP4 degli ultimi N secondi dal keyframe utile, senza ricodifica.
 
 **Pipeline audio:**
-- **Traccia 1: audio di sistema / gioco (loopback)** del dispositivo di output selezionato.
-- **Traccia 2: microfono** selezionato.
-- Due tracce separate nell'MP4, codificate in AAC o Opus (da decidere, Q6).
-- Per ogni traccia: guadagno regolabile. Sul microfono: **noise gate** con soglia di attivazione (più attack, hold e release).
+- Due sorgenti: **audio di sistema / gioco (loopback)** del dispositivo di output selezionato e **microfono** selezionato.
+- **Di default una sola traccia audio** nell'MP4, con le due sorgenti mixate dal recorder.
+- **Opzione "tracce separate"**, disattivata di default: se l'utente la attiva, l'MP4 contiene due tracce, **traccia 1 sistema** e **traccia 2 microfono** (ADR 0006).
+- Codifica in AAC o Opus (da decidere, Q6).
+- Per ogni sorgente: guadagno regolabile, applicato prima dell'eventuale mix. Sul microfono: **noise gate** con soglia di attivazione (più attack, hold e release).
 - Sincronizzazione audio/video su un clock comune (timestamp QPC su Windows, equivalenti altrove).
 
 | | Windows | Linux | macOS |
@@ -123,16 +124,16 @@ L'installer contiene un solo prodotto, ma il recorder gira come **processo separ
 - Monitor da catturare
 - Microfono
 - Dispositivo di output per il loopback
-- Livelli delle due tracce audio
+- Livelli delle due sorgenti audio
 - Soglia di attivazione del microfono (noise gate)
-- Microfono e loopback su tracce separate (requisito base, sempre attivo)
+- Microfono e loopback su tracce separate (opzione, disattivata di default: senza, una sola traccia mixata)
 - Hotkey per salvare la clip
 - Cartella locale delle clip, limite di spazio/retention locale
 - Avvio automatico con il sistema, recorder sempre attivo o solo con un gioco rilevato (Q8)
 
 ### 5.3 Libreria clip
 
-- **Guardare** le clip: player integrato con selezione/mix delle due tracce audio e volume per traccia.
+- **Guardare** le clip: player integrato; per le clip con tracce separate, selezione/mix delle due tracce audio e volume per traccia.
 - **Preferite**: segna/togli.
 - **Trim**: punti in/out (Q4: taglio lossless sui keyframe, preciso con ricodifica minima, oppure non distruttivo con applicazione all'export/upload).
 - **Rinomina**: titolo della clip, separato dal nome del file su disco.
@@ -224,7 +225,7 @@ Il client deve risultare agli anti-cheat come Discord o la Xbox Game Bar:
   - password con argon2id;
   - web: sessione con cookie HttpOnly;
   - app desktop: token di dispositivo/refresh revocabile.
-- **Audio delle clip condivise:** i browser riproducono di fatto solo la prima traccia audio di un MP4. Il server genera quindi una **versione "share" con audio mixato** (video `-c copy`, solo l'audio ricodificato, costo minimo), usata da web app, embed e download "semplice". Q5.
+- **Audio delle clip condivise:** i browser riproducono di fatto solo la prima traccia audio di un MP4. Per le clip registrate con tracce separate, il server genera quindi una **versione "share" con audio mixato** (video `-c copy`, solo l'audio ricodificato, costo minimo), usata da web app, embed e download "semplice". Le clip a traccia unica (il default) sono già riproducibili così come sono. Q5.
 
 ## 10. Server
 
@@ -236,9 +237,9 @@ Il client deve risultare agli anti-cheat come Discord o la Xbox Game Bar:
   - verifica del file;
   - `+faststart`;
   - thumbnail e sprite di anteprima;
-  - versione share con audio mixato;
+  - versione share con audio mixato (solo per le clip con tracce separate);
   - eventuale trim lato server.
-- **Streaming** con HTTP Range; download dell'originale (multi-traccia) o della versione share.
+- **Streaming** con HTTP Range; download dell'originale (multi-traccia se registrato con tracce separate) o della versione share.
 - Serve la **web app statica** e renderizza lato server i meta Open Graph per la pagina di share.
 - Configurazione con variabili d'ambiente: URL pubblico, modalità di registrazione, limiti di spazio per utente (Q12), percorso dei dati.
 - Esposizione: Tailscale o Caddy (D16).
@@ -319,7 +320,7 @@ Nota sulle licenze: costruire/distribuire FFmpeg **senza componenti GPL** (LGPL)
 
 0. **Specifiche** (questa sessione).
 1. **Prototipo CLI Windows:** WGC monitor → NV12 → NVENC → file di 30 s. Benchmark FPS rispetto a ShadowPlay. *Go/no-go sulle performance.*
-2. **Replay buffer + hotkey + audio** a due tracce (WASAPI), noise gate, guadagni. Supporto AMF/QSV.
+2. **Replay buffer + hotkey + audio** (WASAPI): traccia unica mixata e opzione a due tracce separate, noise gate, guadagni. Supporto AMF/QSV.
 3. **App desktop Tauri:** recorder come sidecar, tray, impostazioni, libreria locale (player, preferite, rinomina, trim), rilevamento del gioco.
 4. **Server:** account, auth, upload tus, worker FFmpeg, API delle clip, visibilità.
 5. **Sync** nell'app (auto/manuale, download), utenti e profili nell'app.
@@ -334,7 +335,7 @@ Nota sulle licenze: costruire/distribuire FFmpeg **senza componenti GPL** (LGPL)
 - **Q2** — Registrazione: aperta, codici d'invito o approvazione admin? L'elenco utenti è visibile solo agli utenti loggati?
 - **Q3** — Visibilità: solo privata/pubblica o anche "non in elenco" (solo con il link)? Una clip privata può essere condivisa con un link?
 - **Q4** — Trim: lossless sui keyframe, preciso (smart cut / ricodifica) o non distruttivo con applicazione all'export?
-- **Q5** — Struttura dell'audio: 2 tracce separate più versione share mixata generata dal server (proposto), oppure una terza traccia "mix" già al momento della registrazione?
+- **Q5** — Con l'opzione "tracce separate" attiva: 2 tracce separate più versione share mixata generata dal server (proposto), oppure una traccia "mix" aggiuntiva già al momento della registrazione? (Di default la clip ha una sola traccia mixata: ADR 0006.)
 - **Q6** — Codec audio: AAC (massima compatibilità) o Opus?
 - **Q7** — HDR in v1: tone mapping a SDR o registrazione HDR a 10 bit?
 - **Q8** — Il recorder registra sempre o solo quando è rilevato un gioco?

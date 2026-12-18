@@ -2,7 +2,7 @@
 
 - **Stato:** bozza
 - **Fonte:** [`PROJECT_BRIEF.md`](../../PROJECT_BRIEF.md) §1, §2, §15
-- **Decisioni:** [0001](../decisions/0001-decisioni-iniziali-brief.md), [0002](../decisions/0002-funzioni-social-fuori-v1.md), [0003](../decisions/0003-nome-progetto-rewind.md), [0004](../decisions/0004-scope-v1-solo-windows.md), [0005](../decisions/0005-scala-server-pochi-utenti.md)
+- **Decisioni:** [0001](../decisions/0001-decisioni-iniziali-brief.md), [0002](../decisions/0002-funzioni-social-fuori-v1.md), [0003](../decisions/0003-nome-progetto-rewind.md), [0004](../decisions/0004-scope-v1-solo-windows.md), [0005](../decisions/0005-scala-server-pochi-utenti.md), [0006](../decisions/0006-tracce-audio-separate-opzionali.md)
 
 ## 1. Scopo
 
@@ -29,25 +29,27 @@ Rewind Desktop e Rewind Recorder sono installati insieme da un unico installer. 
 ## 3. Scenari d'uso principali
 
 1. **Salvare un momento.** L'utente gioca con Rewind attivo. Succede qualcosa di interessante, preme la hotkey: entro pochi istanti sente un suono di conferma e la clip con gli ultimi N secondi è salvata su disco, già taggata con il gioco giusto.
-2. **Rivedere e sistemare.** Più tardi apre la libreria, guarda la clip ascoltando separatamente gioco e microfono, la rinomina, la taglia, la segna come preferita.
+2. **Rivedere e sistemare.** Più tardi apre la libreria, guarda la clip, la rinomina, la taglia, la segna come preferita. Se ha attivato le tracce separate, può ascoltare gioco e microfono ciascuno con il proprio volume.
 3. **Archiviare sul NAS.** La clip viene caricata sul server, automaticamente o su richiesta. L'upload riprende da dove si era interrotto se la rete cade.
-4. **Condividere.** L'utente rende pubblica la clip e incolla il link su Discord: l'embed si riproduce direttamente nella chat, con l'audio di gioco e microfono mixato.
+4. **Condividere.** L'utente rende pubblica la clip e incolla il link su Discord: l'embed si riproduce direttamente nella chat, con l'audio di gioco e microfono insieme.
 5. **Ritrovare altrove.** Da un browser, o dall'app su un altro PC, l'utente vede le sue clip sul server e le scarica. Può sfogliare i profili degli altri utenti della stessa istanza e guardarne le clip pubbliche.
 
 ## 4. Glossario
 
 | Termine | Significato |
 |---|---|
-| **Clip** | Video MP4 salvato dall'utente, con una traccia video e due tracce audio, più i suoi metadati (titolo, gioco, tag, preferita, trim, visibilità). |
+| **Clip** | Video MP4 salvato dall'utente, con una traccia video e una traccia audio (due se sono attive le tracce separate), più i suoi metadati (titolo, gioco, tag, preferita, trim, visibilità). |
 | **Replay buffer** | Memoria circolare nel recorder con gli ultimi N secondi di video e audio già codificati. Salvare una clip significa scriverne una porzione su file senza ricodificare. |
 | **GOP / keyframe** | Gruppo di frame che inizia con un fotogramma indipendente (keyframe). Una clip può iniziare solo su un keyframe; GOP corti (1–2 s) rendono il punto di inizio preciso. |
 | **Encoder hardware** | Blocco dedicato della GPU che comprime il video (NVENC su NVIDIA, AMF su AMD, QSV su Intel, VAAPI su Linux, VideoToolbox su macOS). |
 | **Zero-copy** | I frame restano in memoria GPU dalla cattura all'encoder, senza mai essere copiati nella RAM della CPU. |
-| **Traccia di sistema (loopback)** | Traccia audio 1: ciò che il PC riproduce sul dispositivo di uscita scelto (gioco, chat vocale, ecc.). |
-| **Traccia microfono** | Traccia audio 2: il microfono scelto, con guadagno e noise gate. |
+| **Sorgente di sistema (loopback)** | Ciò che il PC riproduce sul dispositivo di uscita scelto (gioco, chat vocale, ecc.). |
+| **Sorgente microfono** | Il microfono scelto, con guadagno e noise gate. |
+| **Traccia unica** | Modalità audio di default: il recorder mixa le due sorgenti in una sola traccia, riproducibile ovunque. |
+| **Tracce separate** | Modalità audio opzionale, disattivata di default: traccia 1 con la sorgente di sistema, traccia 2 con il microfono, per regolarle o isolarle dopo (ADR 0006). |
 | **Noise gate** | Filtro che silenzia il microfono finché il livello resta sotto una soglia. |
-| **Versione share** | Copia della clip generata dal server con le due tracce audio mixate in una, perché i browser riproducono solo la prima traccia. Usata da web app, embed e download semplice. |
-| **Originale** | Il file caricato dall'app, con le tracce audio separate. |
+| **Versione share** | Solo per le clip con tracce separate: copia generata dal server con le due tracce mixate in una, perché i browser riproducono solo la prima traccia. Usata da web app, embed e download semplice. Le clip a traccia unica non ne hanno bisogno. |
+| **Originale** | Il file caricato dall'app, così come è stato registrato. |
 | **Gioco rilevato** | Il gioco associato automaticamente a una clip: l'applicazione di gioco rimasta più a lungo in primo piano nell'intervallo salvato. "Desktop" se nell'intervallo non c'era alcun gioco. |
 | **Timeline del primo piano** | Registro, tenuto dal recorder, dei cambi di applicazione in primo piano; serve a stabilire il gioco rilevato. |
 | **Regola di rilevamento** | Associazione tra caratteristiche di un processo (eseguibile, percorso, titolo o classe della finestra, riga di comando) e un gioco. Può essere curata (distribuita con l'app) o dell'utente (creata correggendo una clip). |
@@ -69,7 +71,7 @@ La v1 corrisponde alle fasi 1–6 della roadmap, con l'app desktop **solo su Win
 | Cattura | Intero monitor scelto, WGC con fallback DXGI Desktop Duplication | 02 |
 | Video | H.264 con encoder hardware NVENC, AMF o QSV; risoluzione, FPS e bitrate configurabili, downscale su GPU | 02 |
 | Replay buffer | Durata configurabile, salvataggio su hotkey senza ricodifica | 02 |
-| Audio | Due tracce separate (sistema e microfono), guadagni, noise gate | 03 |
+| Audio | Sorgenti di sistema e microfono con guadagni e noise gate; traccia unica mixata di default, tracce separate come opzione | 03 |
 | Feedback | Suono e/o notifica di sistema al salvataggio, mai overlay in-game | 02 |
 | Rilevamento del gioco | Timeline del primo piano, regole curate e utente, manifest Steam/Epic/GOG, correzione con un clic | 04 |
 | App desktop | Tray, impostazioni, libreria con player, preferite, rinomina, tag, trim, filtri, eliminazione | 05 |
@@ -111,10 +113,10 @@ Non applicabile a livello di visione; ogni spec tratta i propri. Principio gener
 La v1 è completa quando, su un PC Windows con GPU NVIDIA, AMD o Intel e un'istanza del server su NAS:
 
 1. con il recorder attivo, l'impatto sugli FPS rientra nelle soglie della spec 14 rispetto a ShadowPlay, sugli stessi giochi;
-2. premendo la hotkey durante un gioco, la clip è su disco entro il tempo fissato in spec 02, con video, due tracce audio separate e il gioco corretto;
+2. premendo la hotkey durante un gioco, la clip è su disco entro il tempo fissato in spec 02, con video, audio nella modalità impostata (una traccia mixata o due separate) e il gioco corretto;
 3. l'intero flusso degli scenari 1–5 del §3 funziona senza interventi manuali sui file;
 4. disattivando la rete, registrazione e libreria continuano a funzionare e le operazioni in sospeso si completano al ritorno della rete;
-5. un link di share pubblico incollato su Discord mostra un embed riproducibile con l'audio mixato;
+5. un link di share pubblico incollato su Discord mostra un embed riproducibile con l'audio di gioco e microfono insieme, in entrambe le modalità audio;
 6. nessun anti-cheat tra quelli testati in spec 14 segnala o blocca Rewind;
 7. il server parte con un solo `docker compose up` e una manciata di variabili d'ambiente.
 

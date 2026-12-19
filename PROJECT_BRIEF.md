@@ -96,8 +96,8 @@ L'installer contiene un solo prodotto, ma il recorder gira come **processo separ
 **Pipeline audio:**
 - Due sorgenti: **audio di sistema / gioco (loopback)** del dispositivo di output selezionato e **microfono** selezionato.
 - **Di default una sola traccia audio** nell'MP4, con le due sorgenti mixate dal recorder.
-- **Opzione "tracce separate"**, disattivata di default: se l'utente la attiva, l'MP4 contiene due tracce, **traccia 1 sistema** e **traccia 2 microfono** (ADR 0006).
-- Codifica in AAC o Opus (da decidere, Q6).
+- **Opzione "tracce separate"**, disattivata di default: se l'utente la attiva, l'MP4 contiene tre tracce, **traccia 1 mix** (predefinita), **traccia 2 sistema** e **traccia 3 microfono** (ADR 0006, ADR 0017).
+- Codifica in AAC (ADR 0016).
 - Per ogni sorgente: guadagno regolabile, applicato prima dell'eventuale mix. Sul microfono: **noise gate** con soglia di attivazione (più attack, hold e release).
 - Sincronizzazione audio/video su un clock comune (timestamp QPC su Windows, equivalenti altrove).
 
@@ -133,7 +133,7 @@ L'installer contiene un solo prodotto, ma il recorder gira come **processo separ
 
 ### 5.3 Libreria clip
 
-- **Guardare** le clip: player integrato; per le clip con tracce separate, selezione/mix delle due tracce audio e volume per traccia.
+- **Guardare** le clip: player integrato; per le clip con tracce separate, ascolto di sistema e microfono con volume per traccia.
 - **Preferite**: segna/togli.
 - **Trim**: punti in/out (Q4: taglio lossless sui keyframe, preciso con ricodifica minima, oppure non distruttivo con applicazione all'export/upload).
 - **Rinomina**: titolo della clip, separato dal nome del file su disco.
@@ -225,21 +225,20 @@ Il client deve risultare agli anti-cheat come Discord o la Xbox Game Bar:
   - password con argon2id;
   - web: sessione con cookie HttpOnly;
   - app desktop: token di dispositivo/refresh revocabile.
-- **Audio delle clip condivise:** i browser riproducono di fatto solo la prima traccia audio di un MP4. Per le clip registrate con tracce separate, il server genera quindi una **versione "share" con audio mixato** (video `-c copy`, solo l'audio ricodificato, costo minimo), usata da web app, embed e download "semplice". Le clip a traccia unica (il default) sono già riproducibili così come sono. Q5.
+- **Audio delle clip condivise:** i browser riproducono di fatto solo la prima traccia audio di un MP4. La prima traccia è sempre il mix di gioco e microfono, in entrambe le modalità audio (ADR 0017): l'originale si riproduce correttamente ovunque e il server non deve generare una versione "share".
 
 ## 10. Server
 
 - **Go**, binario unico, immagine Docker con FFmpeg.
 - **SQLite** (WAL) per utenti, clip, tag, giochi, sessioni, token.
-- **Storage**: volume del NAS, struttura `/<user_id>/<clip_id>/{original.mp4, share.mp4, thumb.jpg, sprite.jpg}`.
+- **Storage**: volume del NAS, struttura `/<user_id>/<clip_id>/{original.mp4, thumb.jpg, sprite.jpg}`.
 - **API REST** per app desktop e web app (stessa API), più **endpoint tus** per gli upload.
 - **Worker FFmpeg** (coda interna):
   - verifica del file;
   - `+faststart`;
   - thumbnail e sprite di anteprima;
-  - versione share con audio mixato (solo per le clip con tracce separate);
   - eventuale trim lato server.
-- **Streaming** con HTTP Range; download dell'originale (multi-traccia se registrato con tracce separate) o della versione share.
+- **Streaming** con HTTP Range; download dell'originale.
 - Serve la **web app statica** e renderizza lato server i meta Open Graph per la pagina di share.
 - Configurazione con variabili d'ambiente: URL pubblico, modalità di registrazione, limiti di spazio per utente (Q12), percorso dei dati.
 - Esposizione: Tailscale o Caddy (D16).
@@ -320,7 +319,7 @@ Nota sulle licenze: costruire/distribuire FFmpeg **senza componenti GPL** (LGPL)
 
 0. **Specifiche** (questa sessione).
 1. **Prototipo CLI Windows:** WGC monitor → NV12 → NVENC → file di 30 s. Benchmark FPS rispetto a ShadowPlay. *Go/no-go sulle performance.*
-2. **Replay buffer + hotkey + audio** (WASAPI): traccia unica mixata e opzione a due tracce separate, noise gate, guadagni. Supporto AMF/QSV.
+2. **Replay buffer + hotkey + audio** (WASAPI): traccia unica mixata e opzione a tracce separate (mix, sistema, microfono), noise gate, guadagni. Supporto AMF/QSV.
 3. **App desktop Tauri:** recorder come sidecar, tray, impostazioni, libreria locale (player, preferite, rinomina, trim), rilevamento del gioco.
 4. **Server:** account, auth, upload tus, worker FFmpeg, API delle clip, visibilità.
 5. **Sync** nell'app (auto/manuale, download), utenti e profili nell'app.
@@ -335,8 +334,8 @@ Nota sulle licenze: costruire/distribuire FFmpeg **senza componenti GPL** (LGPL)
 - **Q2** — Registrazione: aperta, codici d'invito o approvazione admin? L'elenco utenti è visibile solo agli utenti loggati?
 - **Q3** — Visibilità: solo privata/pubblica o anche "non in elenco" (solo con il link)? Una clip privata può essere condivisa con un link?
 - **Q4** — Trim: lossless sui keyframe, preciso (smart cut / ricodifica) o non distruttivo con applicazione all'export?
-- **Q5** — Con l'opzione "tracce separate" attiva: 2 tracce separate più versione share mixata generata dal server (proposto), oppure una traccia "mix" aggiuntiva già al momento della registrazione? (Di default la clip ha una sola traccia mixata: ADR 0006.)
-- **Q6** — Codec audio: AAC (massima compatibilità) o Opus?
+- **Q5** — Con l'opzione "tracce separate" attiva: 2 tracce separate più versione share mixata generata dal server (proposto), oppure una traccia "mix" aggiuntiva già al momento della registrazione? (Di default la clip ha una sola traccia mixata: ADR 0006.) → **Chiusa:** traccia mix registrata, ADR 0017.
+- **Q6** — Codec audio: AAC (massima compatibilità) o Opus? → **Chiusa:** AAC, ADR 0016.
 - **Q7** — HDR in v1: tone mapping a SDR o registrazione HDR a 10 bit?
 - **Q8** — Il recorder registra sempre o solo quando è rilevato un gioco?
 - **Q9** — Tag liberi dell'utente oltre al gioco? Album/collezioni?
@@ -371,7 +370,7 @@ Nota sulle licenze: costruire/distribuire FFmpeg **senza componenti GPL** (LGPL)
 07-server-api.md          endpoint REST, tus, errori, paginazione
 08-data-model.md          schema server e locale, migrazioni
 09-auth-accounts.md       registrazione, sessioni, token dispositivo, visibilità, share
-10-media-processing.md    worker FFmpeg, versione share, thumbnail, streaming
+10-media-processing.md    worker FFmpeg, thumbnail, streaming
 11-web-app.md             pagine, filtri, pagina di share, Open Graph
 12-anticheat-security.md  vincoli anti-cheat, sicurezza del server, hardening
 13-packaging-deploy.md    installer per OS, bundle FFmpeg, aggiornamenti, Docker

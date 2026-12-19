@@ -2,7 +2,7 @@
 
 - **Stato:** approvata
 - **Fonte:** [`PROJECT_BRIEF.md`](../../PROJECT_BRIEF.md) §1, §2, §15
-- **Decisioni:** [0001](../decisions/0001-decisioni-iniziali-brief.md), [0002](../decisions/0002-funzioni-social-fuori-v1.md), [0003](../decisions/0003-nome-progetto-rewind.md), [0004](../decisions/0004-scope-v1-solo-windows.md), [0005](../decisions/0005-scala-server-pochi-utenti.md), [0006](../decisions/0006-tracce-audio-separate-opzionali.md)
+- **Decisioni:** [0001](../decisions/0001-decisioni-iniziali-brief.md), [0002](../decisions/0002-funzioni-social-fuori-v1.md), [0003](../decisions/0003-nome-progetto-rewind.md), [0004](../decisions/0004-scope-v1-solo-windows.md), [0005](../decisions/0005-scala-server-pochi-utenti.md), [0006](../decisions/0006-tracce-audio-separate-opzionali.md), [0017](../decisions/0017-traccia-mix-registrata.md)
 
 ## 1. Scopo
 
@@ -38,7 +38,7 @@ Rewind Desktop e Rewind Recorder sono installati insieme da un unico installer. 
 
 | Termine | Significato |
 |---|---|
-| **Clip** | Video MP4 salvato dall'utente, con una traccia video e una traccia audio (due se sono attive le tracce separate), più i suoi metadati (titolo, gioco, tag, preferita, trim, visibilità). |
+| **Clip** | Video MP4 salvato dall'utente, con una traccia video e una traccia audio (tre se sono attive le tracce separate), più i suoi metadati (titolo, gioco, tag, preferita, trim, visibilità). |
 | **Replay buffer** | Memoria circolare nel recorder con gli ultimi N secondi di video e audio già codificati. Salvare una clip significa scriverne una porzione su file senza ricodificare. |
 | **GOP / keyframe** | Gruppo di frame che inizia con un fotogramma indipendente (keyframe). Una clip può iniziare solo su un keyframe; GOP corti (1–2 s) rendono il punto di inizio preciso. |
 | **Encoder hardware** | Blocco dedicato della GPU che comprime il video (NVENC su NVIDIA, AMF su AMD, QSV su Intel, VAAPI su Linux, VideoToolbox su macOS). |
@@ -46,9 +46,8 @@ Rewind Desktop e Rewind Recorder sono installati insieme da un unico installer. 
 | **Sorgente di sistema (loopback)** | Ciò che il PC riproduce sul dispositivo di uscita scelto (gioco, chat vocale, ecc.). |
 | **Sorgente microfono** | Il microfono scelto, con guadagno e noise gate. |
 | **Traccia unica** | Modalità audio di default: il recorder mixa le due sorgenti in una sola traccia, riproducibile ovunque. |
-| **Tracce separate** | Modalità audio opzionale, disattivata di default: traccia 1 con la sorgente di sistema, traccia 2 con il microfono, per regolarle o isolarle dopo (ADR 0006). |
+| **Tracce separate** | Modalità audio opzionale, disattivata di default: traccia 1 con il mix (come nella traccia unica), traccia 2 con la sorgente di sistema, traccia 3 con il microfono, per regolarle o isolarle dopo (ADR 0006, ADR 0017). |
 | **Noise gate** | Filtro che silenzia il microfono finché il livello resta sotto una soglia. |
-| **Versione share** | Solo per le clip con tracce separate: copia generata dal server con le due tracce mixate in una, perché i browser riproducono solo la prima traccia. Usata da web app, embed e download semplice. Le clip a traccia unica non ne hanno bisogno. |
 | **Originale** | Il file caricato dall'app, così come è stato registrato. |
 | **Gioco rilevato** | Il gioco associato automaticamente a una clip: l'applicazione di gioco rimasta più a lungo in primo piano nell'intervallo salvato. "Desktop" se nell'intervallo non c'era alcun gioco. |
 | **Timeline del primo piano** | Registro, tenuto dal recorder, dei cambi di applicazione in primo piano; serve a stabilire il gioco rilevato. |
@@ -76,7 +75,7 @@ La v1 corrisponde alle fasi 1–6 della roadmap, con l'app desktop **solo su Win
 | Rilevamento del gioco | Timeline del primo piano, regole curate e utente, manifest Steam/Epic/GOG, correzione con un clic | 04 |
 | App desktop | Tray, impostazioni, libreria con player, preferite, rinomina, tag, trim, filtri, eliminazione | 05 |
 | Account | Registrazione, login, token di dispositivo, visibilità, link di share | 07 |
-| Server | API, upload tus, archivio su volume del NAS, versione share, thumbnail, streaming Range | 08, 10 |
+| Server | API, upload tus, archivio su volume del NAS, thumbnail, streaming Range | 08, 10 |
 | Sync | Upload automatico o manuale, metadati bidirezionali, download, coda offline | 09 |
 | Social | Elenco utenti e profili con le clip pubbliche, in app e web | 05, 11 |
 | Web app | Login, le mie clip, download, utenti e profili, pagina di share con embed Discord | 11 |

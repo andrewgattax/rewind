@@ -224,7 +224,7 @@ Su Windows, con le cartelle risolte da Tauri a partire dall'identificatore dell'
 | Database della libreria | `app_data_dir` (sotto `%APPDATA%`), `library.db` | app |
 | Credenziali del server | Archivio credenziali del sistema (Windows Credential Manager) | app |
 | Log | `app_log_dir`: `app.log`, `recorder.log` | app e recorder, ciascuno il proprio |
-| Clip | Default `%USERPROFILE%\Videos\Rewind`, modificabile nelle impostazioni | recorder (nuove clip), app (trim, download, eliminazioni) |
+| Clip | Default: `Rewind` nella cartella Video dell'utente (`FOLDERID_Videos`, ad esempio `C:\Users\<utente>\Videos\Rewind`), modificabile nelle impostazioni (spec 02 §9) | recorder (nuove clip), app (trim, download, eliminazioni) |
 
 Linux (v1.1) e macOS (v1.2) seguono le cartelle standard dei rispettivi sistemi (XDG e `~/Library`), con le clip in `$XDG_VIDEOS_DIR/Rewind` e `~/Movies/Rewind`.
 

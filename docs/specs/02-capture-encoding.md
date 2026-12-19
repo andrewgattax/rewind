@@ -209,9 +209,19 @@ Tutti i timestamp di video e audio sono in unità QPC. WGC fornisce l'istante di
 | Hotkey di salvataggio | Combinazione valida (§5) | `Alt+F8` | A caldo |
 | Cattura del cursore | Sì / no | Sì | A caldo |
 | Modalità di registrazione | Sempre / solo con un gioco | Sempre | A caldo |
-| Cartella delle clip | Percorso | `%USERPROFILE%\Videos\Rewind` | Dal salvataggio successivo |
+| Cartella delle clip | Percorso | Sottocartella `Rewind` della cartella Video dell'utente (vedi sotto) | Dal salvataggio successivo |
 | Suono di conferma | Sì / no | Sì | Solo app |
 | Notifica di sistema | Sì / no | Sì | Solo app |
+
+**Cartella delle clip.** L'impostazione è identica su tutti gli OS; cambia solo il default, che l'app calcola con l'API dei percorsi di Tauri (`PathResolver::video_dir`) aggiungendo `Rewind`:
+
+| OS | Cartella Video del sistema | Esempio di default |
+|---|---|---|
+| Windows | Known Folder `FOLDERID_Videos` | `C:\Users\<utente>\Videos\Rewind` |
+| Linux (v1.1) | `XDG_VIDEOS_DIR` di xdg-user-dirs | `~/Videos/Rewind` |
+| macOS (v1.2) | `$HOME/Movies` | `~/Movies/Rewind` |
+
+La Known Folder rispetta lo spostamento della cartella Video su un altro disco o in OneDrive, cosa che un percorso fisso come `%USERPROFILE%\Videos` non farebbe. L'app risolve il percorso e lo invia al recorder già assoluto con `configure`: il recorder non contiene logica di percorsi specifica per OS.
 
 "Ricrea la pipeline" svuota il buffer, e la UI lo dichiara prima di salvare (spec 01 §7.2). Sopra 1 GB di RAM stimata la UI mostra un avviso, senza impedire la scelta. Le impostazioni audio sono nella spec 03.
 

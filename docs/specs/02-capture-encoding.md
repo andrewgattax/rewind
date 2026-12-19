@@ -1,6 +1,6 @@
 # 02 — Capture & encoding
 
-- **Stato:** bozza
+- **Stato:** approvata
 - **Fonte:** [`PROJECT_BRIEF.md`](../../PROJECT_BRIEF.md) §5.1, §5.2, §6, §8; decisioni D2, D3, D6, D7, D8
 - **Decisioni:** [0012](../decisions/0012-registrazione-sempre-attiva.md), [0013](../decisions/0013-solo-encoder-hardware.md), [0014](../decisions/0014-hdr-tone-mapping-sdr.md), [0015](../decisions/0015-windows-11-minimo.md)
 - **Verifiche:** sorgenti FFmpeg (ramo 9.x, dicembre 2026) per l'input D3D11 di `h264_nvenc`, `h264_amf` e `h264_qsv`; documentazione WinRT di `Windows.Graphics.Capture` (repository MicrosoftDocs/winrt-api); crate `ffmpeg-next` 9.1 e `windows` 0.101

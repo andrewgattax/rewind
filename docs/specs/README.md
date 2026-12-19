@@ -11,7 +11,7 @@ L'ordine segue le dipendenze: ogni spec usa solo concetti definiti in quelle che
 |---|---|---|---|---|
 | 00 | [overview](00-overview.md) | Visione, glossario, scope v1, nome del progetto | Q15 | approvata |
 | 01 | [architecture](01-architecture.md) | Componenti e processi, protocollo IPC app ↔ recorder, flussi principali, percorsi di configurazione e dati, log e diagnostica locali | Q1 | approvata |
-| 02 | [capture-encoding](02-capture-encoding.md) | Cattura per piattaforma, conversione colore, encoder, ring buffer, mux, robustezza, hotkey globali, feedback "clip salvata", quando registrare | Q7, Q8, Q13 | bozza |
+| 02 | [capture-encoding](02-capture-encoding.md) | Cattura per piattaforma, conversione colore, encoder, ring buffer, mux, robustezza, hotkey globali, feedback "clip salvata", quando registrare | Q7, Q8, Q13 | approvata |
 | 03 | [audio](03-audio.md) | Loopback, microfono, tracce, guadagni, noise gate, sincronizzazione A/V | Q5, Q6 | da scrivere |
 | 04 | [game-detection](04-game-detection.md) | Timeline del primo piano, fonti e regole, lista nera, correzione utente, copertine | Q10, Q11 | da scrivere |
 | 05 | [desktop-app](05-desktop-app.md) | UI, tray, impostazioni, libreria, player, trim, retention locale, pacchetto condiviso `packages/ui` | Q4, Q9, Q12 (locale) | da scrivere |

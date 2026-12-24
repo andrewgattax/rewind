@@ -1,6 +1,6 @@
 # 03 — Audio
 
-- **Stato:** bozza
+- **Stato:** approvata
 - **Fonte:** [`PROJECT_BRIEF.md`](../../PROJECT_BRIEF.md) §5.1, §5.2, §9
 - **Decisioni:** [0006](../decisions/0006-tracce-audio-separate-opzionali.md), [0016](../decisions/0016-codec-audio-aac.md), [0017](../decisions/0017-traccia-mix-registrata.md), [0018](../decisions/0018-microfono-scelto-al-primo-avvio.md), [0019](../decisions/0019-audio-per-processo-dopo-v1.md)
 - **Verifiche:** documentazione Core Audio / WASAPI (repository MicrosoftDocs/win32, dicembre 2026): loopback con buffering a eventi supportato da Windows 10 1703
